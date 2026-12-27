@@ -37,7 +37,17 @@ def get_laps(session_key):
 
     Decide which columns matter and be ready to say why.
     """
-    raise NotImplementedError
+    laps = fetch_table("laps", session_key)
+    laps = laps.select(pl.col("driver_number"), pl.col("lap_number"), pl.col("lap_duration"), pl.col("is_pit_out_lap"), pl.col("duration_sector_1"), pl.col("duration_sector_2"), pl.col("duration_sector_3"))
+    stints = fetch_table("stints", session_key)
+    laps = laps.join(stints, on = "driver_number")
+    laps = laps.filter(
+        pl.col("lap_number") >= pl.col("lap_start"), 
+        pl.col("lap_number") <= pl.col("lap_end")
+    )
+    laps = laps.with_columns((pl.col("lap_number") - pl.col("lap_start") + pl.col("tyre_age_at_start")).alias("tyre_age"))
+    return laps
+
 
 
 def flag_laps(laps):
