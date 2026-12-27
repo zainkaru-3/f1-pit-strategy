@@ -1,0 +1,7 @@
+.venv/
+data/*
+!data/sessions_9472.json
+!data/*Sakhir_2024_Race.json
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

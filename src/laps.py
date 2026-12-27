@@ -1,0 +1,56 @@
+"""Stage 1: get one race and turn it into a clean lap table.
+
+Skeleton only. You write the bodies. Docs: https://openf1.org/docs
+"""
+
+import requests
+import polars as pl
+from pathlib import Path
+def fetch_table(table, session_key):
+    """Return one OpenF1 table for one session, e.g. fetch_table("laps", 9472).
+
+    If a saved copy exists in data/, read that. Otherwise download it and save it.
+    """
+    if table == "sessions": 
+        path = f"data/{"sessions"}_{session_key}.json"
+    else: 
+        location = fetch_table("sessions", session_key).select(pl.col("location")).item()
+        year = fetch_table("sessions", session_key).select(pl.col("year")).item()
+        race_type = fetch_table("sessions", session_key).select(pl.col("session_name")).item()
+        path = f"data/{table}_{location}_{year}_{race_type}.json"
+
+    if Path(path).exists(): 
+        return pl.read_json(path)
+    else: 
+        link = f"https://api.openf1.org/v1/{table}?session_key={session_key}"
+    print("downloading", path)
+    reply = requests.get(link)
+    reply.raise_for_status()
+    df = pl.DataFrame(reply.json())
+    df.write_json(path)
+    return df
+
+    
+
+def get_laps(session_key):
+    """Return one row per driver per lap, keeping only the columns you need.
+
+    Decide which columns matter and be ready to say why.
+    """
+    raise NotImplementedError
+
+
+def flag_laps(laps):
+    """Add a column saying whether each lap is usable, and if not, why.
+
+    Flag rows instead of deleting them, so you can count what each rule removes.
+    """
+    raise NotImplementedError
+
+
+def check_laps(laps):
+    """Raise an error if something is wrong with the table.
+
+    What must always be true? Think: duplicates, missing times, lap counts.
+    """
+    raise NotImplementedError
