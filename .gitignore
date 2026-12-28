@@ -2,6 +2,7 @@
 data/*
 !data/sessions_9472.json
 !data/*Sakhir_2024_Race.json
+!data/clean_laps_9472.csv
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store

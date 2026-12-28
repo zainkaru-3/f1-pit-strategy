@@ -33,6 +33,11 @@ Write answers in your own words. These become your write-up and interview prep.
   - Tire age should never be less than zero.
   - No laps or drivers should be missing.
   - One row for one lap per driver.
+- Prediction before plotting: lap time goes up during each stint, drops a lot once you pit, then goes up again. But the overall trend of lap time is down (faster).
+- First plot (Norris, usable laps, colored by stint): lap time drops after each stop, but within each stint, lap time increases. This matches the prediction.
+- Norris's stints 2 and 3 were both on new hard tires, but stint 3 was about 1.2 s a lap faster on average. That is because the car is holding less fuel later in the race.
+- The climb within a stint shows less than all of the tire wear, because fuel is being burned in that period too.
+- Something else that could have made stint 3 faster (not tested yet): drivers weren't so bunched up, so they were in clear air, allowing them to go faster.
 - What surprised me?
 
 ## Decisions log
@@ -47,3 +52,5 @@ Write answers in your own words. These become your write-up and interview prep.
 | 2026-12-27 | Keep sector times in the lap table. Also considered: leaving them out and using only lap duration. | They could tell us things about the track, like which sectors are more high deg than others, if the drop off in lap time is bigger in one sector percentage-wise. |
 | 2026-12-27 | Flag laps with one true/false column per rule. If all of them are false, the lap is usable. Also considered: a single `reason` column with text. | It would be hard to standardize strings with reasons. Better to encode it so it can be used later. |
 | 2026-12-27 | Count each driver's last lap as not an in lap (`is_in_lap` = false), unless it is a special case. Also considered: true. | On their last lap, they didn't come in. |
+| 2026-12-27 | (Changed, see next row) Use JSON to pass the finished lap table from Python to R. Also considered: CSV, Parquet. | That's how all the tables are written from earlier. |
+| 2026-12-27 | Save the finished lap table as CSV for R. The raw tables stay JSON. Also considered: JSON, Parquet. | I have experience using CSV in R from classes before, and I don't need to add an extra package if I don't want to. |
