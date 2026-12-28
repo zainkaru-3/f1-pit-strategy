@@ -66,4 +66,12 @@ def check_laps(laps):
 
     What must always be true? Think: duplicates, missing times, lap counts.
     """
-    raise NotImplementedError
+    if laps.select((pl.col("tyre_age") < 0).any()).item(): 
+        raise ValueError("Tire age must be at least zero laps")
+    if laps.select(pl.col("driver_number"), pl.col("lap_number")).is_duplicated().any():
+        raise ValueError("One driver cannot drive the same lap twice.")
+    counts = laps.group_by(pl.col("driver_number")).agg(pl.len().alias("n_rows"), pl.col("lap_number").max().alias("last_lap"))
+    if counts.select((pl.col("n_rows") != pl.col("last_lap")).any()).item():
+        raise ValueError("Lap data missing")
+    return laps
+    

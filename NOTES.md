@@ -29,6 +29,10 @@ Write answers in your own words. These become your write-up and interview prep.
 - Tire age at a given lap = (lap - lap_start) + tyre_age_at_start
 - How many laps did each rule remove?
   - Start laps: 20. Out laps: 43. In laps: 43. One lap broke two rules (car 27 pitted on lap 1), so 105 are left out and 1,024 of 1,129 are usable.
+- What must always be true about the lap table?
+  - Tire age should never be less than zero.
+  - No laps or drivers should be missing.
+  - One row for one lap per driver.
 - What surprised me?
 
 ## Decisions log
