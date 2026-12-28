@@ -28,6 +28,7 @@ Write answers in your own words. These become your write-up and interview prep.
 - In laps: use the lap right before an out lap.
 - Tire age at a given lap = (lap - lap_start) + tyre_age_at_start
 - How many laps did each rule remove?
+  - Start laps: 20. Out laps: 43. In laps: 43. One lap broke two rules (car 27 pitted on lap 1), so 105 are left out and 1,024 of 1,129 are usable.
 - What surprised me?
 
 ## Decisions log
@@ -40,3 +41,5 @@ Write answers in your own words. These become your write-up and interview prep.
 | 2026-12-27 | Name saved files with the table, location, year and session name, like `laps_Sakhir_2024_Race.json`. Also considered: session key only, like `laps_9472.json`. | The data is easier to organize, and a user, programmer or whoever can read the name and know where all of the data is. |
 | 2026-12-27 | Include sample races in the Git repo (maybe 4-5). Also considered: leaving all data out, or putting all of it in. | People can reproduce it and see how it works, but they can also rerun the function and download their own races. |
 | 2026-12-27 | Keep sector times in the lap table. Also considered: leaving them out and using only lap duration. | They could tell us things about the track, like which sectors are more high deg than others, if the drop off in lap time is bigger in one sector percentage-wise. |
+| 2026-12-27 | Flag laps with one true/false column per rule. If all of them are false, the lap is usable. Also considered: a single `reason` column with text. | It would be hard to standardize strings with reasons. Better to encode it so it can be used later. |
+| 2026-12-27 | Count each driver's last lap as not an in lap (`is_in_lap` = false), unless it is a special case. Also considered: true. | On their last lap, they didn't come in. |

@@ -55,7 +55,10 @@ def flag_laps(laps):
 
     Flag rows instead of deleting them, so you can count what each rule removes.
     """
-    raise NotImplementedError
+    laps = laps.with_columns((pl.col("lap_number") == 1).alias("is_start_lap"))
+    laps = laps.sort("lap_number").with_columns((pl.col("is_pit_out_lap").shift(-1).over("driver_number").fill_null(False)).alias("is_in_lap"))
+    laps = laps.with_columns(~(pl.col("is_start_lap") | pl.col("is_pit_out_lap") | pl.col("is_in_lap")).alias("is_usable"))
+    return laps
 
 
 def check_laps(laps):
