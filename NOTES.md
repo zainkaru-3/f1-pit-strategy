@@ -38,6 +38,13 @@ Write answers in your own words. These become your write-up and interview prep.
 - Norris's stints 2 and 3 were both on new hard tires, but stint 3 was about 1.2 s a lap faster on average. That is because the car is holding less fuel later in the race.
 - The climb within a stint shows less than all of the tire wear, because fuel is being burned in that period too.
 - Something else that could have made stint 3 faster (not tested yet): drivers weren't so bunched up, so they were in clear air, allowing them to go faster.
+- Rough estimate by hand (Norris only, stints 2 and 3, both hard tires):
+  - Fuel: about 0.07 s per lap faster (1.4 s over 20 laps at the same tire age). A different type of tire might wear differently, so this only compares hards to hards.
+  - Tire wear: about 0.1 s per lap slower (0.03 s climb in stint 2 + 0.07 s hidden by fuel).
+  - Fuel's effect is smaller than tire wear.
+- If clear air also helped stint 3, the 0.07 for fuel is too big, and the tire wear estimate decreases too. Made-up example: if 0.4 s of the 1.4 s was clear air, fuel would be 1 s / 20 laps = 0.05 s per lap.
+- Plot of all 20 drivers: they have different stints, but follow the same general pattern as Norris.
+- Slow laps that stood out: driver 2 on lap 54 (stint 4) and driver 22 on lap 52 (stint 3). First guess was a crash, but the race messages show both had a blue flag on that lap (being lapped by a faster car).
 - What surprised me?
 
 ## Decisions log
@@ -54,3 +61,4 @@ Write answers in your own words. These become your write-up and interview prep.
 | 2026-12-27 | Count each driver's last lap as not an in lap (`is_in_lap` = false), unless it is a special case. Also considered: true. | On their last lap, they didn't come in. |
 | 2026-12-27 | (Changed, see next row) Use JSON to pass the finished lap table from Python to R. Also considered: CSV, Parquet. | That's how all the tables are written from earlier. |
 | 2026-12-27 | Save the finished lap table as CSV for R. The raw tables stay JSON. Also considered: JSON, Parquet. | I have experience using CSV in R from classes before, and I don't need to add an extra package if I don't want to. |
+| 2026-12-29 | Mark blue flag laps with their own column, but keep them usable, and fit the model twice (with and without them). Also considered: leaving them out, leaving out any very slow lap, or keeping them unmarked. | They still contribute to tire deg, but they are outliers, so not a good teller of trend. It is a moment of slowness, not a whole slow lap like a safety car, and less slow than a pit stop. Fitting twice shows if blue flags had any major effect. |

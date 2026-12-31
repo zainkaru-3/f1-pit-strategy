@@ -38,7 +38,7 @@ def get_laps(session_key):
     Decide which columns matter and be ready to say why.
     """
     laps = fetch_table("laps", session_key)
-    laps = laps.select(pl.col("driver_number"), pl.col("lap_number"), pl.col("lap_duration"), pl.col("is_pit_out_lap"), pl.col("duration_sector_1"), pl.col("duration_sector_2"), pl.col("duration_sector_3"))
+    laps = laps.select(pl.col("driver_number"), pl.col("lap_number"), pl.col("lap_duration"), pl.col("is_pit_out_lap"), pl.col("duration_sector_1"), pl.col("duration_sector_2"), pl.col("duration_sector_3"), pl.col("date_start"))
     stints = fetch_table("stints", session_key)
     laps = laps.join(stints, on = "driver_number")
     laps = laps.filter(
@@ -46,6 +46,7 @@ def get_laps(session_key):
         pl.col("lap_number") <= pl.col("lap_end")
     )
     laps = laps.with_columns((pl.col("lap_number") - pl.col("lap_start") + pl.col("tyre_age_at_start")).alias("tyre_age"))
+    laps = laps.with_columns(pl.col("date_start").str.to_datetime(time_zone = "UTC"))
     return laps
 
 
@@ -75,3 +76,14 @@ def check_laps(laps):
         raise ValueError("Lap data missing")
     return laps
     
+def flag_blue(laps, session_key):
+    race_control = fetch_table("race_control", session_key)
+    race_control = race_control.filter(pl.col("flag") == "BLUE", pl.col("category") == "Flag").select(pl.col("driver_number"), pl.col("date"))
+    race_control= race_control.with_columns(pl.col("date").str.to_datetime(time_zone = "UTC"))
+    laps = laps.with_columns((pl.col("date_start") + pl.duration(seconds = pl.col("lap_duration"))).alias("date_end"))
+    hits = laps.join(race_control, on = "driver_number")
+    hits = hits.filter(pl.col("date") >= pl.col("date_start"), pl.col("date") <= pl.col("date_end"))
+    hits = hits.select("lap_number", "driver_number").unique()
+    hits = hits.with_columns(pl.lit(True).alias("is_blue_flag"))
+    laps = laps.join(hits, on = ["lap_number", "driver_number"], how = "left").fill_null(False)
+    return laps
